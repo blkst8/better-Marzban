@@ -178,4 +178,12 @@ ONLINE_IP_STALE_INTERVAL = config(
 ONLINE_IP_MAIN_STALE_INTERVAL = config(
     "ONLINE_IP_MAIN_STALE_INTERVAL", cast=int, default=3600
 )
-JOB_SEND_NOTIFICATIONS_INTERVAL = config("JOB_SEND_NOTIFICATIONS_INTERVAL", cast=int, default=30)
+
+# Hysteria2 runs on a separate sing-box server over QUIC/UDP — Xray does not
+# implement it. Marzban cannot account for its traffic; the links are appended
+# to the v2ray subscription by app/subscription/hysteria2.py.
+HYSTERIA_ENABLED = config("HYSTERIA_ENABLED", cast=bool, default=False)
+HYSTERIA_HOST = config("HYSTERIA_HOST", cast=str, default="")
+HYSTERIA_PORT = config("HYSTERIA_PORT", cast=int, default=443)
+HYSTERIA_SNI = config("HYSTERIA_SNI", cast=str, default="")
+HYSTERIA_OBFS_PASSWORD = config("HYSTERIA_OBFS_PASSWORD", cast=str, default="")

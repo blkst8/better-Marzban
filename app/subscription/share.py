@@ -111,7 +111,13 @@ def generate_subscription(
     }
 
     if config_format == "v2ray":
-        config = "\n".join(generate_v2ray_links(**kwargs))
+        links = generate_v2ray_links(**kwargs)
+        # Hysteria2 is served by a separate sing-box instance and is invisible
+        # to Xray, so its links are appended here rather than generated above.
+        from app.subscription.hysteria2 import generate_hysteria2_links
+
+        links += generate_hysteria2_links(user.proxies)
+        config = "\n".join(links)
     elif config_format == "clash-meta":
         config = generate_clash_subscription(**kwargs, is_meta=True)
     elif config_format == "clash":
