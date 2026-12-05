@@ -70,9 +70,14 @@ def generate_singbox_subscription(
     conf = SingBoxConfiguration()
 
     format_variables = setup_format_variables(extra_data)
-    return process_inbounds_and_tags(
+    rendered = process_inbounds_and_tags(
         inbounds, proxies, format_variables, conf=conf, reverse=reverse
     )
+
+    # Hysteria2 lives outside Xray, so it is spliced in after the builder runs.
+    from app.subscription.hysteria2 import inject_singbox
+
+    return inject_singbox(rendered, proxies)
 
 
 def generate_outline_subscription(
