@@ -160,12 +160,21 @@ def rotate_link_shapes() -> None:
 
 
 def _schedule_next() -> None:
-    """Random cadence, self-rescheduled: never a clockwork pattern."""
+    """Random cadence, self-rescheduled: never a clockwork pattern.
+
+    The replacement must have a UNIQUE id. Rescheduling under the id of the job
+    that is currently running gets it deleted when that job finishes, because
+    APScheduler removes a finished job by id — which silently killed the chain
+    after one pass. A timestamped id cannot collide with the running job, so
+    each link in the chain survives.
+    """
     delay = random.uniform(JOB_ROTATE_LINKS_MIN_MINUTES, JOB_ROTATE_LINKS_MAX_MINUTES)
+    run_at = datetime.now(timezone.utc) + timedelta(minutes=delay)
     scheduler.add_job(
-        rotate_link_shapes, 'date',
-        run_date=datetime.now(timezone.utc) + timedelta(minutes=delay),
-        id="rotate-link-shapes", replace_existing=True,
+        rotate_and_reschedule, 'date',
+        run_date=run_at,
+        id=f"rotate-link-shapes-{int(run_at.timestamp())}",
+        replace_existing=False,
         misfire_grace_time=None,
     )
     logger.info(f"Next link-shape rotation in {delay:.0f} min")
