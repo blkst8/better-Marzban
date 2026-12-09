@@ -27,14 +27,17 @@ from config import (
     ROTATE_LINKS_ENABLED,
 )
 
-# uTLS profiles xray supports, verified live against a decoy (a fingerprint
-# this core cannot build fails the handshake *silently*, so only keep ones
-# proven to connect). "random"/"randomized" let the client library pick its
-# own shape per handshake.
+# uTLS profiles this core can build and a real client can use. A fingerprint
+# the core cannot build fails the handshake *silently*, so the pool holds only
+# shapes proven end-to-end through sing-box (the engine inside Hiddify).
 FINGERPRINTS = [
     "chrome", "firefox", "safari", "ios",
-    "edge", "qq", "random", "randomized",
+    "edge", "qq",
 ]
+# "random"/"randomized" are DROPPED: a real client (sing-box, the engine inside
+# Hiddify) rejects them outright -- the link failed with a bare 000 in 0.58 s
+# while every concrete fingerprint authenticated. Never put a fingerprint in the
+# pool that has not been proven end-to-end through the client users run.
 
 # v2rayNG/Hiddify fragment format, as validated by ProxyHost:
 # "<length-range>,<interval-range>,<packet>" (packet: tlshello).
